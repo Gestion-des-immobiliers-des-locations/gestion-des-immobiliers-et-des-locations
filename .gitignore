@@ -1,0 +1,10 @@
+target/
+*.war
+*.class
+*.log
+.env
+.settings/
+.classpath
+.project
+.idea/
+.immo*

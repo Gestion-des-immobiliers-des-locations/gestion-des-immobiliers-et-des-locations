@@ -1,0 +1,27 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!doctype html><html lang="fr"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accueil | ImmoGestion</title><link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css"></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="${pageContext.request.contextPath}/accueil"><span class="brand-mark">⌂</span>ImmoGestion</a><c:choose><c:when test="${sessionScope.utilisateur.role eq 'CLIENT'}"><nav class="nav"><a href="accueil">Accueil</a><a href="accueil?favoris=1#catalogue">♥ Favoris</a><a href="mes-demandes">Mes demandes</a><a href="proposer-bien#suivi">Mes publications</a><a href="espace">Mon espace</a><a class="outline" href="deconnexion">Déconnexion</a></nav></c:when><c:otherwise><nav class="nav"><c:if test="${sessionScope.utilisateur.role eq 'CLIENT'}"><a class="outline" href="${pageContext.request.contextPath}/mes-demandes">Mes demandes</a></c:if><a href="${pageContext.request.contextPath}/accueil">Accueil</a><c:choose><c:when test="${empty sessionScope.utilisateur}"><a class="outline" href="inscription">Créer un compte</a><a class="outline" href="${pageContext.request.contextPath}/connexion">Connexion</a></c:when><c:otherwise><c:if test="${sessionScope.utilisateur.role eq 'ADMIN'}"><a href="${pageContext.request.contextPath}/admin/statistiques">Statistiques</a><a href="${pageContext.request.contextPath}/admin">Administration</a></c:if><c:if test="${sessionScope.utilisateur.role eq 'CLIENT'}"><a class="outline" href="${pageContext.request.contextPath}/proposer-bien">Proposer un bien</a></c:if><a class="outline" href="${pageContext.request.contextPath}/deconnexion">Déconnexion</a></c:otherwise></c:choose></nav></c:otherwise></c:choose></div></header><main class="page"><c:if test="${param.echec eq 1}"><div class="alert alert-error">Action impossible. Vérifiez les informations et réessayez.</div></c:if><section class="showcase"><div><p class="eyebrow">Votre prochain chez-vous</p><h1 class="showcase-title">Trouvez votre<br>prochain logement.</h1><p>Parcourez notre sélection de logements disponibles ou proposez votre bien à l’administrateur pour publication.</p><a class="btn btn-link" href="#catalogue">Explorer les biens</a> <c:if test="${sessionScope.utilisateur.role eq 'CLIENT'}"><a href="proposer-bien" class="btn btn-link">Proposer un bien</a></c:if></div></section><section id="catalogue"><div class="section-title"><div><p class="eyebrow">Nos disponibilités</p><h2>${param.favoris eq '1' ? 'Mes favoris disponibles' : 'Biens à louer'}</h2></div></div><form id="recherche" class="filters surface">
+<label>Ville<input name="ville" placeholder="Ex. Rabat"></label>
+<label>Type<select name="type"><option value="">Tous les biens</option></select></label>
+<label>Loyer max. (DH)<input type="number" min="0" step="any" name="budget" placeholder="Sans limite"></label>
+<label>Surface min. (m²)<input type="number" min="0" step="any" name="surface" placeholder="0"></label>
+<button type="reset" class="btn">Réinitialiser</button></form>
+<p id="resultats" aria-live="polite"></p><div class="property-grid"><c:forEach items="${biens}" var="b"><c:if test="${param.favoris ne '1' or favoris.contains(b.id)}"><article class="property-card" data-loyer="${b.loyerMensuel}" data-surface="${b.surface}"><div class="property-image"><c:if test="${not empty b.imagePath}"><img src="${pageContext.request.contextPath}/images-biens/${b.imagePath}" alt="Photo du bien"></c:if><span>⌂</span><em>${b.typeBien}</em></div><div class="property-content"><p class="property-city"><c:out value="${b.ville}"/></p><h3><c:out value="${b.adresse}"/></h3><div class="property-meta"><span>${b.surface} m²</span><span>${b.typeBien}</span></div><div class="property-bottom"><strong>${b.loyerMensuel} DH <small>/ mois</small></strong><a href="${pageContext.request.contextPath}/bien?id=${b.id}">Voir le bien →</a></div></div><c:if test="${sessionScope.utilisateur.role eq 'CLIENT'}"><form action="espace" method="post" >
+<input type="hidden" name="csrf" value="${sessionScope.csrf}"><input type="hidden" name="id" value="${b.id}">
+<input type="hidden" name="favoris" value="${param.favoris eq '1' ? '1' : '0'}">
+<button class="btn" name="action" value="${favoris.contains(b.id) ? 'enlever' : 'ajouter'}">${favoris.contains(b.id) ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris'}</button></form></c:if></article></c:if></c:forEach></div><c:if test="${empty biens}"><div class="empty surface">Aucun bien disponible pour le moment.</div></c:if></section></main><script>
+const f=document.querySelector('#recherche'), cards=[...document.querySelectorAll('.property-card')];
+const type=c=>c.querySelector('em').textContent.trim();
+const normal=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+for(const t of new Set(cards.map(type)))f.elements.type.add(new Option(t,t));
+function filtrer(){
+ const v=f.elements;let n=0;
+ for(const c of cards){
+ c.hidden=!normal(c.querySelector('.property-city').textContent).includes(normal(v.ville.value))||
+ (v.type.value && type(c)!==v.type.value)||(v.budget.value && +c.dataset.loyer>+v.budget.value)||+c.dataset.surface<+v.surface.value;
+ if(!c.hidden)n++;
+ }
+ document.querySelector('#resultats').textContent=n?n+' logement'+(n>1?'s':''):'Aucun logement disponible pour cette sélection.';
+}
+f.oninput=filtrer;f.onreset=()=>setTimeout(filtrer);filtrer();
+</script></body></html>

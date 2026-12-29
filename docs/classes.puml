@@ -1,0 +1,96 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontColor #143451
+skinparam classBackgroundColor #EFF8F8
+skinparam classBorderColor #237479
+skinparam ArrowColor #315D7D
+skinparam titleFontSize 22
+hide circle
+hide empty members
+title ImmoGestion   /   Modèle métier et services principaux
+package "Domaine JPA" {
+class Utilisateur {
+ login
+ nomComplet
+ role
+ actif
+}
+class Bien {
+ reference
+ loyerMensuel
+ statut
+ galerie
+}
+class DemandePublication {
+ statut
+ motifRefus
+ galerie
+}
+class DemandeLocation {
+ dateDebut
+ dateFin
+ montantSimule
+ statut
+ +annuler()
+ +accepter()
+ +refuser()
+}
+class Location {
+ dateDebut
+ dateFin
+ statut
+}
+class Paiement {
+ montant
+ referencePaiement
+ datePaiement
+}
+Utilisateur "1" -- "0..*" Bien : possède
+Utilisateur "0..*" .. "0..*" Bien : favoris
+Utilisateur "1" -- "0..*" DemandePublication
+Utilisateur "1" -- "0..*" DemandeLocation
+Utilisateur "1" -- "0..*" Location : loue
+Bien "1" -- "0..*" DemandeLocation
+Bien "1" -- "0..*" Location
+Location "1" -- "0..*" Paiement
+DemandePublication ..> Bien : publication
+DemandeLocation ..> Location : acceptation
+}
+package "WildFly" {
+class GestionAdminService <<EJB>>
+class DemandeService <<EJB>>
+class PublicationService <<EJB>>
+class EspaceService <<EJB>>
+interface Paiements <<Local>>
+interface Journal <<Local>>
+class PaiementService <<EJB>>
+class AuditService <<EJB>>
+GestionAdminService ..> Paiements
+PaiementService ..|> Paiements
+PaiementService ..> Journal
+AuditService ..|> Journal
+}
+package "Services distants JDBC" {
+interface StatistiquesRmi {
+ +consulter()
+}
+interface LocationRmiService {
+ +authentifier()
+ +creerLocation()
+ +terminer()
+}
+class StatistiquesServeur
+class LocationRmiServiceImpl
+StatistiquesServeur ..|> StatistiquesRmi
+LocationRmiServiceImpl ..|> LocationRmiService
+}
+DemandeService ..> DemandeLocation
+PublicationService ..> DemandePublication
+EspaceService ..> Utilisateur
+GestionAdminService ..> Location
+PaiementService ..> Paiement
+@enduml

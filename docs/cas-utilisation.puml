@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontColor #143451
+skinparam classBackgroundColor #EFF8F8
+skinparam classBorderColor #237479
+skinparam ArrowColor #315D7D
+skinparam titleFontSize 22
+hide circle
+hide empty members
+title ImmoGestion   /   Cas d’utilisation
+left to right direction
+actor Visiteur as V
+actor Client as C
+actor Administrateur as A
+rectangle "Catalogue et compte" {
+ usecase "Rechercher et consulter un bien" as x
+ usecase "Créer un compte" as ins
+ usecase "Se connecter" as auth
+}
+rectangle "Espace client" {
+ usecase "Modifier son profil et ses favoris" as profil
+ usecase "Proposer un bien avec photos" as pub
+ usecase "Choisir les dates et demander une location" as loc
+ usecase "Simuler le paiement" as pay
+ usecase "Suivre ou annuler ses demandes" as suivi
+ usecase "Consulter ses contrats et paiements" as hist
+}
+rectangle "Administration" {
+ usecase "Modérer les publications" as mod
+ usecase "Administrer les comptes et les biens" as adm
+ usecase "Accepter ou motiver un refus" as val
+ usecase "Créer le contrat et enregistrer le paiement" as contrat
+ usecase "Consulter les statistiques par RMI" as stats
+ usecase "Clôturer un contrat par RMI" as fin
+ usecase "Consulter les paiements" as bilan
+}
+V --> x
+V --> ins
+C --> auth
+A --> auth
+C --> x
+C --> profil
+C --> pub
+C --> loc
+loc ..> pay : <<include>>
+C --> suivi
+C --> hist
+A --> mod
+A --> adm
+A --> val
+contrat ..> val : <<extend>> acceptation
+A --> stats
+A --> fin
+A --> bilan
+@enduml

@@ -1,0 +1,101 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontColor #143451
+skinparam classBackgroundColor #EFF8F8
+skinparam classBorderColor #237479
+skinparam ArrowColor #315D7D
+skinparam titleFontSize 22
+hide circle
+hide empty members
+title ImmoGestion   /   Schéma relationnel MySQL
+entity utilisateurs {
+ id : BIGINT  [PK]
+ login : VARCHAR(50)  [UQ]
+ mot_de_passe : VARCHAR(255)
+ nom_complet : VARCHAR(120)
+ email : VARCHAR(120)  [UQ]
+ actif : BOOLEAN
+ role : VARCHAR(20)
+}
+entity biens {
+ id : BIGINT  [PK]
+ proprietaire_id : BIGINT  [FK]
+ reference : VARCHAR(30)  [UQ]
+ adresse : VARCHAR(255)
+ ville : VARCHAR(80)
+ type_bien : VARCHAR(40)
+ surface : DECIMAL(8,2)
+ loyer_mensuel : DECIMAL(12,2)
+ charges : DECIMAL(12,2)
+ galerie : VARCHAR(500)
+ image_path : VARCHAR(255)
+ statut : VARCHAR(20)
+}
+utilisateurs ||--o{ biens : proprietaire_id
+entity locations {
+ id : BIGINT  [PK]
+ bien_id : BIGINT  [FK]
+ locataire_id : BIGINT  [FK]
+ date_debut : DATE
+ date_fin : DATE
+ loyer_mensuel : DECIMAL(12,2)
+ statut : VARCHAR(20)
+}
+biens ||--o{ locations : bien_id
+utilisateurs ||--o{ locations : locataire_id
+entity paiements {
+ id : BIGINT  [PK]
+ location_id : BIGINT  [FK]
+ montant : DECIMAL(12,2)
+ date_paiement : DATE
+ mode : VARCHAR(30)
+ reference_paiement : VARCHAR(60)  [UQ]
+}
+locations ||--o{ paiements : location_id
+entity demandes_location {
+ id : BIGINT  [PK]
+ bien_id : BIGINT  [FK]
+ locataire_id : BIGINT  [FK]
+ date_fin : DATE
+ date_debut : DATE
+ montant_simule : DECIMAL(12,2)
+ motif_refus : VARCHAR(255)
+ date_demande : DATETIME
+ statut : VARCHAR(20)
+}
+biens ||--o{ demandes_location : bien_id
+utilisateurs ||--o{ demandes_location : locataire_id
+entity demandes_publication {
+ id : BIGINT  [PK]
+ demandeur_id : BIGINT  [FK]
+ type_bien : VARCHAR(40)
+ adresse : VARCHAR(255)
+ ville : VARCHAR(80)
+ surface : DECIMAL(8,2)
+ loyer_mensuel : DECIMAL(12,2)
+ charges : DECIMAL(12,2)
+ galerie : VARCHAR(500)
+ image_path : VARCHAR(255)
+ statut : VARCHAR(20)
+ motif_refus : VARCHAR(255)
+ date_demande : DATETIME
+}
+utilisateurs ||--o{ demandes_publication : demandeur_id
+entity favoris {
+ client_id : BIGINT  [PK, FK]
+ bien_id : BIGINT  [PK, FK]
+}
+utilisateurs ||--o{ favoris : client_id
+biens ||--o{ favoris : bien_id
+entity journal_audit {
+ id : BIGINT  [PK]
+ action : VARCHAR(80)
+ details : VARCHAR(255)
+ cree_le : TIMESTAMP
+}
+
+@enduml
